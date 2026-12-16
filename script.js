@@ -1,37 +1,16 @@
-const clock=document.querySelector('.clock');
-function runClock(){
-    var time=new Date();
-    var hrs=time.getHours();
-    var min=time.getMinutes();
-    var sec=time.getSeconds();
-    var txt="AM";
-    if(hrs>12){
-        hrs=hrs-12;
-        txt="PM";
-    }else if(hrs==0){
-        hrs=12;
-        txt="AM";
-    }
-    hrs=hrs<10?'0'+hrs:hrs;
-    min=min<10?'0'+min:min;
-    sec=sec<10?'0'+sec:sec;
-
-
-const h=document.querySelectorAll('.h');
-const m=document.querySelectorAll('.m');
-const s=document.querySelectorAll('.s');
-
-hrs=hrs.toString();
-h[0].innerHTML=hrs[0];
-h[1].innerHTML=hrs[1];
-min=min.toString();
-m[0].innerHTML=min[0];
-m[1].innerHTML=min[1];
-sec=sec.toString();
-s[0].innerHTML=sec[0];
-s[1].innerHTML=sec[1];
-
-
+const clock = document.querySelector('.clock');
+const digits = ['h', 'm', 's'].map(c => document.querySelectorAll('.' + c));
+const period = document.createElement('span');
+period.className = 'clock-period';
+clock.after(period);
+function runClock() {
+  const time = new Date();
+  const values = [time.getHours() % 12 || 12, time.getMinutes(), time.getSeconds()];
+  values.forEach((value, i) => {
+    const str = String(value).padStart(2, '0');
+    digits[i].forEach((el, j) => { el.textContent = str[j]; });
+  });
+  period.textContent = time.getHours() >= 12 ? 'PM' : 'AM';
 }
 runClock();
-setInterval(runClock,1000);
+setInterval(runClock, 1000);

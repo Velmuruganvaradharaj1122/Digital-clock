@@ -1,0 +1,37 @@
+name: Programming checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [improvement/batch-quality]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Test clock formatting
+        run: |
+          node --check script.js
+          node <<'JS'
+          const assert = require('node:assert/strict');
+          const vm = require('node:vm');
+          const fs = require('node:fs');
+          for (const hour of [0, 12, 23]) {
+            const digits = Array.from({length:3}, () => [{}, {}]);
+            const period = {};
+            vm.runInNewContext(fs.readFileSync('script.js','utf8'), {
+              document: {querySelector: () => ({after(){}}), querySelectorAll: c => digits['hms'.indexOf(c[1])], createElement: () => period},
+              Date: class {getHours(){return hour} getMinutes(){return 5} getSeconds(){return 9}},
+              setInterval(){}
+            });
+            assert.equal(digits[0].map(x=>x.textContent).join(''), String(hour%12||12).padStart(2,'0'));
+            assert.equal(digits[1].map(x=>x.textContent).join(''), '05');
+            assert.equal(digits[2].map(x=>x.textContent).join(''), '09');
+            assert.equal(period.textContent, hour>=12?'PM':'AM');
+          }
+          JS
